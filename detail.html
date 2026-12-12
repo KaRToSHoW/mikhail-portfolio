@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0A0B">
+<title>Бокс 01 — студия автомобильного детейлинга</title>
+<meta name="description" content="Полировка, керамика, защитная плёнка и уход за салоном. Выберите программу детейлинга и подготовьте заявку.">
+<meta property="og:title" content="Бокс 01 — детейлинг кузова и салона">
+<meta property="og:description" content="От точной коррекции лака до комплексной защиты кузова">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&amp;fit=crop&amp;w=1200&amp;q=85">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230a0a0b'/%3E%3Cpath d='M3 25 13 7h7L10 25zm12 0L25 7h5L20 25z' fill='%23c6ff3d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script defer src="script.js">
+</script>
+</head>
+<body><aside style="padding:10px 5%;font-size:15px;background:#222"><a href="index.html#work">← К портфолио Михаила</a> · Демонстрация сайта. Запись в студию не ведётся.</aside>
+<a class="skip" href="#main">К содержанию</a>
+<header>
+<div class="wrap bar">
+<a class="brand" href="#home" aria-label="Бокс 01, на главную">
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 25 12 7h8L10 25z M15 25 25 7h5L20 25z"/>
+</svg>БОКС<span>/01</span>
+</a>
+<button id="burger" aria-controls="menu" aria-expanded="false" aria-label="Открыть меню">
+<i>
+</i>
+<i>
+</i>
+</button>
+<nav id="menu" aria-label="Главное меню">
+<a href="#services">Услуги</a>
+<a href="#works">Работы</a>
+<a href="#process">Процесс</a>
+<a href="#prices">Цены</a>
+<a href="#booking">Контакты</a>
+</nav>
+<a class="cta compact" href="#booking">Записаться</a>
+</div>
+</header>
+<main id="main">
+<section class="hero" id="home">
+<img id="hero-photo" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&amp;fit=crop&amp;w=1920&amp;q=85" width="1920" height="1080" alt="" fetchpriority="high">
+<div class="wrap cover">
+<h1>Возвращаем авто<br>
+<em>идеальный вид</em>
+</h1>
+<p>Коррекция лака, защита кузова и уход за салоном. Подбираем работы после осмотра автомобиля под направленным светом.</p>
+<div class="actions">
+<a class="cta" href="#booking">Записаться <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M7 16h18m-7-7 7 7-7 7"/>
+</svg>
+</a>
+<a class="ghost" href="#works">Смотреть работы</a>
+</div>
+<dl class="stats">
+<div>
+<dt>500+</dt>
+<dd>автомобилей</dd>
+</div>
+<div>
+<dt>8 лет</dt>
+<dd>опыта</dd>
+</div>
+<div>
+<dt>до 5 лет</dt>
+<dd>гарантии на защиту</dd>
+</div>
+</dl>
+</div>
+</section>
+<section class="wrap section" id="services">
+<h2>Услуги студии</h2>
+<div class="cards">
+<article>
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 23h21M8 20l5-8h8l4 8zM15 12V6h6"/>
+</svg>
+<h3>Полировка кузова</h3>
+<p>Убираем паутинку от моек, возвращаем глубину цвета.</p>
+<a data-service="Полировка кузова" href="#booking" aria-label="Полировка кузова, от 14 900 рублей">от 14 900 ₽ <span>↗</span>
+</a>
+</article>
+<article>
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 3 26 7v9q-1 8-10 13Q7 24 6 16V7z"/>
+</svg>
+<h3>Керамическое покрытие</h3>
+<p>Подбираем состав под лак и условия эксплуатации.</p>
+<a data-service="Керамическое покрытие" href="#booking" aria-label="Керамическое покрытие, от 21 900 рублей">от 21 900 ₽ <span>↗</span>
+</a>
+</article>
+<article>
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 23 16 6l12 5-12 16zM16 27l1-8 11-8"/>
+</svg>
+<h3>Защитная PPF-плёнка</h3>
+<p>Закрываем капот, бампер и зоны риска от сколов.</p>
+<a data-service="Защитная PPF-плёнка" href="#booking" aria-label="Защитная PPF-плёнка, от 38 000 рублей">от 38 000 ₽ <span>↗</span>
+</a>
+</article>
+<article>
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M11 4h7v10l-2 5h9v6H9l-3-4z"/>
+</svg>
+<h3>Химчистка салона</h3>
+<p>Очищаем кожу, текстиль и швы с бережной сушкой.</p>
+<a data-service="Химчистка салона" href="#booking" aria-label="Химчистка салона, от 8 900 рублей">от 8 900 ₽ <span>↗</span>
+</a>
+</article>
+<article>
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 9h17l5 5-12 13H5zM22 9l-7 12v6"/>
+</svg>
+<h3>Оклейка винилом</h3>
+<p>Меняем цвет кузова с подворотом края на деталях.</p>
+<a data-service="Оклейка винилом" href="#booking" aria-label="Оклейка винилом, от 95 000 рублей">от 95 000 ₽ <span>↗</span>
+</a>
+</article>
+<article>
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 23 13 9h12l3 14zM10 19l7-7m0 7 6-7"/>
+</svg>
+<h3>Тонировка</h3>
+<p>Подбираем светопропускание и плёнку под остекление.</p>
+<a data-service="Тонировка" href="#booking" aria-label="Тонировка, от 6 500 рублей">от 6 500 ₽ <span>↗</span>
+</a>
+</article>
+</div>
+</section>
+<section class="stripe">
+<div class="wrap split section">
+<div>
+<h2>Лак под<br>светом</h2>
+<p>Передвиньте разделитель и сравните отражение до и после полировки.</p>
+</div>
+<div class="compare">
+<img src="assets/after.webp" alt="Лак после полировки" width="630" height="840" loading="lazy">
+<img class="before" src="assets/before.webp" alt="Микроцарапины до полировки" width="630" height="840" loading="lazy">
+<b>До</b>
+<b>После</b>
+<i>
+<span>‹ ›</span>
+</i>
+<input id="divider" type="range" min="0" max="100" value="50" aria-label="Доля изображения до полировки">
+</div>
+</div>
+</section>
+<section class="wrap section" id="process">
+<h2>Как проходит работа</h2>
+<ol class="timeline">
+<li>
+<small>01</small>
+<h3>Осмотр</h3>
+<p>Замеряем толщину лака и отмечаем дефекты.</p>
+</li>
+<li>
+<small>02</small>
+<h3>Согласование</h3>
+<p>Фиксируем объём работ, цену и срок.</p>
+</li>
+<li>
+<small>03</small>
+<h3>Работа</h3>
+<p>Готовим поверхность и наносим защиту.</p>
+</li>
+<li>
+<small>04</small>
+<h3>Контроль</h3>
+<p>Проверяем каждую деталь под лампами.</p>
+</li>
+<li>
+<small>05</small>
+<h3>Выдача</h3>
+<p>Вместе осматриваем автомобиль и обсуждаем уход.</p>
+</li>
+</ol>
+</section>
+<section class="wrap section" id="works">
+<h2>В фокусе</h2>
+<div class="gallery">
+<button data-photo aria-label="Увеличить фото: Линии кузова">
+<img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&amp;fit=crop&amp;w=960&amp;q=85" data-fallback="assets/studio-coupe.webp" width="960" height="940" alt="Линии кузова" loading="lazy">
+<span>Линии кузова</span>
+</button>
+<button data-photo aria-label="Увеличить фото: Глубина лака">
+<img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&amp;fit=crop&amp;w=960&amp;q=85" data-fallback="assets/hero.webp" width="960" height="640" alt="Глубина лака" loading="lazy">
+<span>Глубина лака</span>
+</button>
+<button data-photo aria-label="Увеличить фото: Свет на металле">
+<img src="https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&amp;fit=crop&amp;w=960&amp;q=85" data-fallback="assets/studio-coupe.webp" width="960" height="940" alt="Свет на металле" loading="lazy">
+<span>Свет на металле</span>
+</button>
+<button data-photo aria-label="Увеличить фото: Силуэт в движении">
+<img src="https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&amp;fit=crop&amp;w=960&amp;q=85" data-fallback="assets/hero.webp" width="960" height="640" alt="Силуэт в движении" loading="lazy">
+<span>Силуэт в движении</span>
+</button>
+</div>
+</section>
+<section class="stripe">
+<div class="wrap section" id="prices">
+<h2>Программы ухода</h2>
+<div class="rates">
+<article >
+<h3>Базовый</h3>
+<p>Для регулярного ухода</p>
+<strong>от 9 900 ₽</strong>
+<ul>
+<li>Детейлинг-мойка</li>
+<li>Очистка дисков</li>
+<li>Уход за пластиком</li>
+</ul>
+<a href="#booking" data-service="Программа «Базовый»" class="ghost">Выбрать программу</a>
+</article>
+<article class="featured">
+<small>Популярный</small>
+<h3>Стандарт</h3>
+<p>Для восстановления блеска</p>
+<strong>от 32 900 ₽</strong>
+<ul>
+<li>Детейлинг-мойка</li>
+<li>Полировка в один этап</li>
+<li>Керамическое покрытие</li>
+</ul>
+<a href="#booking" data-service="Программа «Стандарт»" class="cta">Выбрать программу</a>
+</article>
+<article >
+<h3>Премиум</h3>
+<p>Для комплексной защиты</p>
+<strong>от 79 900 ₽</strong>
+<ul>
+<li>Коррекция лака</li>
+<li>Керамика кузова и дисков</li>
+<li>PPF-плёнка на зоны риска</li>
+</ul>
+<a href="#booking" data-service="Программа «Премиум»" class="ghost">Выбрать программу</a>
+</article>
+</div>
+</div>
+</section>
+<section class="wrap section">
+<h2>Отзывы</h2>
+<div class="reviews">
+<figure>
+<div aria-label="Оценка 5 из 5">
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="m16 4 3.5 7.5 8.5 1-6.3 6 1.7 8.5-7.4-4.1L8.6 27l1.7-8.5-6.3-6 8.5-1z"/>
+</svg> 5 / 5</div>
+<blockquote>После полировки на чёрном кузове исчезли круги от моек. На выдаче показали капот под лампой.</blockquote>
+<figcaption>
+<b aria-hidden="true">АК</b>Алексей</figcaption>
+</figure>
+<figure>
+<div aria-label="Оценка 5 из 5">
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="m16 4 3.5 7.5 8.5 1-6.3 6 1.7 8.5-7.4-4.1L8.6 27l1.7-8.5-6.3-6 8.5-1z"/>
+</svg> 5 / 5</div>
+<blockquote>Согласовали химчистку заранее. Светлый салон забрала сухим, без резкого запаха.</blockquote>
+<figcaption>
+<b aria-hidden="true">МС</b>Мария</figcaption>
+</figure>
+<figure>
+<div aria-label="Оценка 5 из 5">
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="m16 4 3.5 7.5 8.5 1-6.3 6 1.7 8.5-7.4-4.1L8.6 27l1.7-8.5-6.3-6 8.5-1z"/>
+</svg> 5 / 5</div>
+<blockquote>Оклеивал переднюю часть. Понравилось, что мастер показал края плёнки и объяснил, когда ехать на мойку.</blockquote>
+<figcaption>
+<b aria-hidden="true">ДА</b>Дмитрий</figcaption>
+</figure>
+</div>
+</section>
+<section class="wrap section split">
+<h2>Есть вопросы?</h2>
+<div>
+<details>
+<summary>Сколько времени займёт работа?</summary>
+<p>На мойку закладываем несколько часов, на полировку и керамику — от одного до трёх дней. Срок согласуем после осмотра.</p>
+</details>
+<details>
+<summary>Нужно ли заранее мыть машину?</summary>
+<p>Приезжайте как есть. Перед работой мы сами вымоем кузов и очистим поверхность.</p>
+</details>
+<details>
+<summary>Как рассчитывается цена?</summary>
+<p>Она зависит от размера автомобиля, состояния лака и объёма работ. Согласуем смету до начала работ.</p>
+</details>
+<details>
+<summary>Можно защитить только часть кузова?</summary>
+<p>Да. Часто начинают с бампера, передней кромки капота и зон под дверными ручками.</p>
+</details>
+<details>
+<summary>Как ухаживать за покрытием?</summary>
+<p>При выдаче объясним, когда можно ехать на мойку и какие средства подходят выбранному составу.</p>
+</details>
+</div>
+</section>
+<section class="stripe" id="booking">
+<div class="wrap section split">
+<div>
+<h2>Запись<br>в студию</h2>
+<p>Выберите услугу и удобный день. Для согласования отправьте заявку мастеру в мессенджере.</p>
+<div class="map" aria-label="Схематичная карта">
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 28s9-10 9-16a9 9 0 1 0-18 0c0 6 9 16 9 16zm0-12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>
+</svg>
+</div>
+<p>Адрес визита и время приёма согласуются при записи.</p>
+</div>
+<form><p>Для проверки формы используйте вымышленные данные. Заявка не отправляется автоматически.</p>
+<label>Ваше имя<input name="name" autocomplete="given-name" maxlength="70" required>
+</label>
+<label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (999) 000-00-00" required>
+</label>
+<label>Услуга<select name="service">
+<option>Полировка кузова</option>
+<option>Керамическое покрытие</option>
+<option>Защитная PPF-плёнка</option>
+<option>Химчистка салона</option>
+<option>Оклейка винилом</option>
+<option>Тонировка</option>
+<option>Программа «Базовый»</option>
+<option>Программа «Стандарт»</option>
+<option>Программа «Премиум»</option>
+</select>
+</label>
+<label>Желаемая дата<input name="date" type="date" required>
+</label>
+<button class="cta">Подготовить заявку</button>
+<div id="result" hidden>
+<label>Текст для мастера<textarea readonly rows="6">
+</textarea>
+</label>
+<div class="actions">
+<button type="button" class="ghost" id="copy">Скопировать</button>
+<a id="tg" target="_blank" rel="noopener">Telegram</a>
+<a id="wa" target="_blank" rel="noopener">WhatsApp</a>
+</div>
+</div>
+<output aria-live="polite">
+</output>
+</form>
+</div>
+</section>
+</main>
+<footer class="wrap">
+<a class="brand" href="#home" aria-label="Бокс 01, на главную">
+<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 25 12 7h8L10 25z M15 25 25 7h5L20 25z"/>
+</svg>БОКС<span>/01</span>
+</a>
+<nav aria-label="Навигация в подвале">
+<a href="#services">Услуги</a>
+<a href="#works">Работы</a>
+<a href="#process">Процесс</a>
+<a href="#prices">Цены</a>
+<a href="#booking">Контакты</a>
+</nav>
+<div>© Бокс 01 · 2026 <a href="#home">Наверх ↑</a>
+</div>
+</footer>
+<dialog aria-label="Просмотр фотографии">
+<button aria-label="Закрыть фотографию">Закрыть ×</button>
+<img width="960" height="640" alt="">
+</dialog>
+</body>
+</html>
+

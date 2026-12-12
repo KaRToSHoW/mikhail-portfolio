@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Просвет — бронирование фотостудии</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1600px;background:#faf9f5;color:#24221e;font:16px Arial;--red:#a32e19;--line:#d7d4ca}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{margin:0 4%;padding:22px 0;border-bottom:1px solid var(--line)}
+header strong{display:flex;align-items:center;font-size:30px;letter-spacing:-2px}
+svg{margin-right:8px;color:var(--red)}button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;color:inherit;padding:12px;font:inherit;transition:.18s}
+button:hover:enabled{border-color:var(--red);transform:translateY(-2px)}
+button:disabled{opacity:.42;cursor:default;text-decoration:line-through}
+main{padding:3% 4%;display:grid;grid-template-columns:1.28fr 1fr;gap:5%}
+h1,h2{font:normal clamp(38px,4.7vw,80px)/1 Georgia;letter-spacing:-.05em;margin:12px 0 24px}
+h2{font-size:36px}figure{margin:0;position:relative}figure img{display:block;width:100%;aspect-ratio:1.22;object-fit:cover;border-radius:14px}
+figcaption{position:absolute;bottom:20px;left:20px;background:#fff;padding:10px 16px;border-radius:32px;font-size:14px}
+nav{display:flex;gap:12px;margin:18px 0}nav button{display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:7px}
+nav img{width:28%;border-radius:5px}small,footer{color:#69655f;font-size:14px;line-height:1.6}
+nav [aria-pressed=true]{border:1px solid var(--red);background:#f7ede7}
+.grid{display:grid;gap:6px;margin:14px 0 24px;grid-template-columns:repeat(4,1fr)}
+#days{grid-template-columns:repeat(7,1fr)}#duration{grid-template-columns:repeat(3,1fr)}
+.grid button{padding:12px 2px}.grid span{display:block;font-size:13px;margin-bottom:6px}
+.grid [aria-pressed=true]{background:#272520;color:white;border-color:#272520}
+#days [aria-pressed=true],.cta{background:var(--red);color:white;border-color:var(--red)}
+.cta{width:100%;padding:17px;font-weight:bold;margin-top:18px;font-size:17px}
+#sum{font-size:26px;letter-spacing:-1px}.total,footer,article{border-top:1px solid var(--line);padding-top:18px}
+dialog{border:none;border-radius:16px;padding:26px;width:min(440px,93%);background:#faf9f5;color:inherit}
+dialog::backdrop{background:#15131299}article{margin-top:16px;line-height:1.7}
+p{line-height:1.5}button:focus-visible{outline:3px solid #2271be}
+@media(prefers-reduced-motion:no-preference){dialog[open],.fade{animation:appear .38s ease-out}@keyframes appear{from{opacity:.35;transform:translateY(6px)}}}
+@media(max-width:900px){main{display:block}figure img{aspect-ratio:1.8}header small{display:none}header strong{font-size:24px}body{font-size:15px}nav button{font-size:14px;gap:6px}nav small{display:block;font-size:12px}nav img{width:32%;height:44px;object-fit:cover}footer{margin-top:20px;flex-wrap:wrap}h1{margin-bottom:16px}.grid{gap:4px}header{padding:14px 0}}
+</style>
+<header><strong><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path fill="currentColor" d="M17 0h6l-1 14 11-10 4 5-12 9 15-1v6l-15-1 12 9-4 5-11-10 1 14h-6l1-14-11 10-4-5 12-9-15 1v-6l15 1L3 9l4-5 11 10Z"/></svg>просвет</strong><small>Фотостудия в Москве &nbsp; / &nbsp; Ежедневно с 10 до 22</small><button id="mine">Мои брони</button></header>
+<main><section><div class="row"><small>АРЕНДА ЗАЛА</small><small id="number"></small></div>
+<h1 id="title"></h1><figure><img id="photo" alt=""><figcaption id="info"></figcaption></figure>
+<nav aria-label="Залы" id="rooms"></nav></section>
+<section aria-label="Выбор времени"><div class="row"><b id="month"></b><div><button id="prev" aria-label="Неделей раньше">←</button> <button id="next" aria-label="Неделей позже">→</button></div></div>
+<div class="grid" id="days"></div><b>Длительность</b><div class="grid" id="duration"></div>
+<div class="row"><b>Начало съёмки</b><small>Время московское</small></div><div class="grid" id="hours"></div>
+<div class="row total" aria-live="polite"><div id="summary"></div><b id="sum"></b></div><button class="cta" id="go">Продолжить &nbsp; →</button></section></main>
+<footer><a style="color:inherit" href="../index.html#work">← К портфолио</a> Просвет &nbsp; © 2026 <span>Портфолио · Брони сохраняются только в этом браузере</span></footer>
+<dialog id="modal"><div class="row"><b>Просвет</b><button aria-label="Закрыть" onclick="this.closest('dialog').close()">✕</button></div><div id="content"></div></dialog>
+<script src="app.js"></script></html>
+
