@@ -75,6 +75,89 @@ function stages(j,mode,price){
  const toggle=()=>{area.hidden=mode.value!=='По задачам';if(!area.hidden)draw()};
  mode.addEventListener('change',toggle);price.addEventListener('input',summary);toggle();
 }
+// Standalone, readable clipboard script. No requests, storage, or submission.
+async function fillKwork(data){
+ const {project,title,body,amount,duration,parts}=data;
+ const check=(ok,message)=>{if(!ok)throw Error(message)};
+ const visible=(selector,root=document)=>[...root.querySelectorAll(selector)].filter(e=>e.getClientRects().length);
+ const one=(selector,root)=>{
+  const found=visible(selector,root);
+  check(found.length===1,'Не удалось однозначно определить поле '+selector);
+  return found[0];
+ };
+ const wait=()=>new Promise(resolve=>setTimeout(resolve,200));
+ const editor='.trumbowyg-editor[contenteditable="true"]';
+ const priceSelector='.offer-individual__item--price input[type=tel]';
+ const taskSelector='.stages__stage';
+ function guard(){
+  const query=new URLSearchParams(location.search);
+  check(window===window.top&&location.origin==='https://kwork.ru'&&location.pathname==='/new_offer'&&query.getAll('project').length===1&&query.get('project')===project,'Открой форму именно проекта №'+project);
+ }
+ function range(input,value){
+  const bounds=input.placeholder.replace(/\s/g,'').match(/^(\d+)[–-](\d+)$/);
+  check(bounds&&value>=+bounds[1]&&value<=+bounds[2],'Проверь сумму '+value+' ₽. Поле допускает '+input.placeholder+' ₽.');
+ }
+ function empty(){
+  const fields=[...visible(editor),...visible(priceSelector+', .stages__stage-price-input')];
+  check(fields.every(e=>!(e.value??e.innerText).trim()),'Форма уже содержит данные. Открой пустую форму, чтобы не потерять правки.');
+ }
+ async function write(e,value){
+  guard();
+  check(e.isConnected&&!e.disabled&&!e.readOnly&&!(e.value??e.innerText).trim(),'Поле занято или недоступно.');
+  e.focus();
+  if(e.isContentEditable)e.innerText=value;
+  else e.value=String(value);
+  e.dispatchEvent(new Event('input',{bubbles:true}));
+  e.dispatchEvent(new Event('change',{bubbles:true}));
+  e.blur();await wait();
+  check(e.isContentEditable?e.innerText.trim().replace(/\s+/g,' ')===value.trim().replace(/\s+/g,' '):e.value.replace(/\s/g,'')===String(value),'Площадка изменила значение. Проверь форму.');
+ }
+ try{
+  guard();empty();
+  range(one(priceSelector),amount);
+  const split=parts.length>0;
+  const label=split?'По мере выполнения задач':'Целиком, когда заказ выполнен';
+  const mode=visible('.offer-payment-type__title').find(e=>e.innerText.trim()===label)?.closest('.offer-payment-type__item');
+  check(mode,'Не найден способ оплаты.');
+  check(confirm('Заполнить проект №'+project+' без отправки?\n'+title+'\n'+amount+' ₽ · '+duration+'\n'+label+'\n'+parts.map(p=>p.name+' — '+p.cost+' ₽').join('\n')+'\n\n'+body),'Заполнение отменено.');
+  guard();
+  if(!mode.classList.contains('active')){mode.click();await wait()}
+  check(mode.classList.contains('active'),'Выбери способ оплаты вручную.');
+  empty();
+  const description=one('.modal-individual-offer__desc '+editor);
+  const name=split?null:one('.modal-individual-offer__name '+editor);
+  if(split)range(one('.stages__stage-price-input',visible(taskSelector)[0]),parts[0].cost);
+  const select=one('.duration-select');
+  if(!visible('.vs__selected',select).some(e=>e.innerText.trim()===duration)){
+   one('.vs__search',select).focus();await wait();
+   if(!visible('.duration-select__dropdown [role=option]').length){
+    one('.vs__dropdown-toggle',select).dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));await wait();
+   }
+   const option=visible('.duration-select__dropdown [role=option]').find(e=>e.innerText.trim()===duration);
+   check(option,'Выбери срок «'+duration+'» вручную и запусти снова.');
+   option.click();await wait();
+   check(visible('.vs__selected',select).some(e=>e.innerText.trim()===duration),'Проверь срок и повтори запуск.');
+  }
+  await write(one(priceSelector),amount);
+  await write(description,body);
+  if(name)await write(name,title);
+  for(const [index,part] of parts.entries()){
+   guard();
+   if(!visible(taskSelector)[index]){
+    one('div.stages__add-stage:not(.stages__add-stage--disabled),span.stages__add-stage:not(.stages__add-stage--disabled)').click();await wait();
+   }
+   const row=visible(taskSelector)[index];
+   check(row,'Добавь этап '+(index+1)+' вручную.');
+   const cost=one('.stages__stage-price-input',row);
+   range(cost,part.cost);
+   await write(one(editor,row),part.name);
+   await write(cost,part.cost);
+   const save=visible('.stages__stage-controls-save',row)[0];
+   if(save){check(!save.matches('button:not([type=button]),a[href],input'),'Подтверди этап вручную.');save.click();await wait()}
+  }
+  alert('Проверь поля и этапы на Kwork. Предложение не отправлено.');
+ }catch(error){alert('Остановлено. '+error.message+' Уже заполненные поля проверь вручную.')}
+}
 function reviewOffer(j){
  const title=String(j.order||'').trim(),body=j.draft.trim();
  const amount=Number(j.price),days=Number(j.days);
@@ -82,7 +165,7 @@ function reviewOffer(j){
  const split=j.payment==='По задачам';
  const parts=split?(j.parts||[]).filter(p=>p.name.trim()||p.cost):[];
  const errors=[];
- if(!title||title.length>70)errors.push('Укажи название до 70 символов.');
+ if(!split&&(!title||title.length>70))errors.push('Укажи название до 70 символов.');
  if(body.length<150||body.length>2000)errors.push('Нужно от 150 до 2 000 символов в отклике.');
  if(!Number.isSafeInteger(amount)||amount<1)errors.push('Укажи стоимость в целых рублях.');
  if(!Number.isSafeInteger(days)||days<1)errors.push('Укажи срок в целых днях.');
@@ -108,9 +191,24 @@ function reviewOffer(j){
   const head=el('div','','row');head.append(el('span',label,'muted'),copy);
   section.append(head,content);box.append(section);
  }
- copyField('Название заказа',title);copyField('Описание',body);
+ if(!split)copyField('Название заказа',title);
+ copyField('Описание',body);
  parts.forEach((p,i)=>copyField('Этап '+(i+1)+' · '+Number(p.cost).toLocaleString('ru')+' ₽',p.name.trim()));
- box.append(el('p','Перенеси поля в Kwork. Сверь цену, срок и расход коннектов перед отправкой.','muted'));
+ const duration={1:'1 день',2:'2 дня',3:'3 дня',4:'4 дня',5:'5 дней',6:'6 дней',7:'7 дней',10:'10 дней',14:'2 недели',21:'3 недели',30:'1 месяц',60:'2 месяца'}[days];
+ if(project&&duration){
+  const data={project:project[1],title:split?j.title:title,body,amount,duration,parts:parts.map(p=>({name:p.name.trim(),cost:Number(p.cost)}))};
+  const source='('+fillKwork.toString()+')('+JSON.stringify(data)+');';
+  const preview=el('details'),code=el('textarea');
+  code.readOnly=true;code.value=source;code.setAttribute('aria-label','Код заполнения');
+  preview.append(el('summary','Проверить код и данные'),code);
+  const tools=el('div','','actions');
+  tools.append(button('Скопировать JS',async()=>{
+   try{await navigator.clipboard.writeText(source);note('Код скопирован')}
+   catch{preview.open=true;code.focus();code.select();note('Скопируй выделенный код')}
+  },'primary'));
+  box.append(el('p','Для компьютера. Проверь код и данные перед запуском в консоли формы Kwork. Код содержит твой отклик. Не пересылай его. Автозаполнение может нарушать правила площадки.','muted'),preview,tools);
+ }else if(!duration)box.append(el('p','Для JS выбери 1–7, 10, 14 или 21 день. 30 и 60 дней соответствуют 1 и 2 месяцам.','fee'));
+ box.append(el('p','Сверь цену, срок и расход коннектов. Отправка только вручную.','muted'));
  const actions=el('div','','actions');
  const open=link(project?'Открыть форму Kwork':'Открыть проект',project?'https://kwork.ru/new_offer?project='+project[1]:j.url);
  open.className='primary';
@@ -136,14 +234,14 @@ function detail(j){
    const review=el('div','','actions');
    review.append(button('Проверить отклик',()=>reviewOffer(j),'primary'));box.append(review);
   }
-  box.append(el('p','Цена и срок останутся в заметках. Скопируется только текст отклика. Отправка вручную на площадке.','muted'));
+  box.append(el('p',k?'Для переноса всех полей выбери «Проверить отклик». Кнопка «Скопировать» ниже берёт только описание.':'Цена и срок останутся в заметках. Скопируется только текст отклика. Отправка вручную на площадке.','muted'));
   const actions=el('div','','actions');
   actions.append(button('Скопировать',async()=>{if(!input.value.trim())return note('Введи текст отклика');try{await navigator.clipboard.writeText(input.value.trim());note('Текст скопирован')}catch{input.focus();input.select();note('Текст выделен. Выбери «Копировать».')}},'primary'),link('На '+name,j.url));box.append(actions)
  }else box.append(link('Открыть на площадке',j.url));
  const status=el('div','','actions');status.append(button(j.archived?'Вернуть в ленту':'В архив',()=>{j.archived=!j.archived;save();panel.close()},'muted'),button('Закрыть',()=>panel.close(),'muted'));box.append(status)
 }
 $('close').onclick=()=>panel.close();panel.onclose=()=>{window.Telegram?.WebApp?.BackButton?.hide();render()};
-$('help').onclick=()=>{show('Как откликаться');box.append(el('p','Открой заказ, проверь условия и скопируй текст. На площадке вставь его в форму и отдельно заполни цену и срок. Проверяй актуальность заказа перед отправкой.'));for(const [n,s] of Object.entries(sites))box.append(el('h3',n),el('p',s[2]));box.append(button('Очистить локальную историю',()=>{if(confirm('Удалить заказы и черновики с этого устройства?')){data=[];save();panel.close()}},'muted'))};
+$('help').onclick=()=>{show('Как откликаться');box.append(el('p','В Kwork заполни черновик, нажми «Проверить отклик» и выбери перенос через JS или копирование по полям. На остальных площадках скопируй текст и укажи цену и срок вручную. Проверяй актуальность заказа перед отправкой.'));for(const [n,s] of Object.entries(sites))box.append(el('h3',n),el('p',s[2]));box.append(button('Очистить локальную историю',()=>{if(confirm('Удалить заказы и черновики с этого устройства?')){data=[];save();panel.close()}},'muted'))};
 for(const [n,s] of Object.entries(sites))$('shortcuts').append(link(n,'https://'+s[0]+s[1]));
 [...$('tabs').children].forEach((btn,i)=>btn.onclick=()=>{tab=i;render()});
 $('source').onchange=render;$('search').oninput=render;
