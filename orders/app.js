@@ -75,6 +75,47 @@ function stages(j,mode,price){
  const toggle=()=>{area.hidden=mode.value!=='По задачам';if(!area.hidden)draw()};
  mode.addEventListener('change',toggle);price.addEventListener('input',summary);toggle();
 }
+function reviewOffer(j){
+ const title=String(j.order||'').trim(),body=j.draft.trim();
+ const amount=Number(j.price),days=Number(j.days);
+ const project=j.url.match(/^https:\/\/kwork\.ru\/projects\/(\d+)(?:\/view)?\/?$/);
+ const split=j.payment==='По задачам';
+ const parts=split?(j.parts||[]).filter(p=>p.name.trim()||p.cost):[];
+ const errors=[];
+ if(!title||title.length>70)errors.push('Укажи название до 70 символов.');
+ if(body.length<150||body.length>2000)errors.push('Нужно от 150 до 2 000 символов в отклике.');
+ if(!Number.isSafeInteger(amount)||amount<1)errors.push('Укажи стоимость в целых рублях.');
+ if(!Number.isSafeInteger(days)||days<1)errors.push('Укажи срок в целых днях.');
+ if(!j.payment)errors.push('Выбери порядок оплаты.');
+ if(split){
+  if(parts.length<2||parts.some(p=>!p.name.trim()||p.name.length>70||!Number.isInteger(+p.cost)||+p.cost<500||+p.cost>200000))errors.push('Нужны минимум две задачи с названием и ценой от 500 до 200 000 ₽.');
+  if(parts.reduce((sum,p)=>sum+Number(p.cost),0)!==amount)errors.push('Сумма задач должна совпадать со стоимостью.');
+ }
+ show(errors.length?'Проверь поля':'Проверка отклика');
+ const back=button('К редактированию',()=>detail(j),'muted');
+ if(errors.length){
+  for(const error of errors)box.append(el('p',error,'fee'));
+  box.append(back);return;
+ }
+ box.append(el('p',j.title,'muted'),el('strong',amount.toLocaleString('ru')+' ₽ · '+days+' дн. · '+j.payment,'price'));
+ function copyField(label,value){
+  const section=el('section','','transfer');
+  const copy=button('Копировать',async()=>{
+   try{await navigator.clipboard.writeText(value);note('Скопировано')}
+   catch{const range=document.createRange();range.selectNodeContents(content);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);note('Выделено. Выбери «Копировать».')}
+  },'price');
+  const content=el('p',value);
+  const head=el('div','','row');head.append(el('span',label,'muted'),copy);
+  section.append(head,content);box.append(section);
+ }
+ copyField('Название заказа',title);copyField('Описание',body);
+ parts.forEach((p,i)=>copyField('Этап '+(i+1)+' · '+Number(p.cost).toLocaleString('ru')+' ₽',p.name.trim()));
+ box.append(el('p','Перенеси поля в Kwork. Сверь цену, срок и расход коннектов перед отправкой.','muted'));
+ const actions=el('div','','actions');
+ const open=link(project?'Открыть форму Kwork':'Открыть проект',project?'https://kwork.ru/new_offer?project='+project[1]:j.url);
+ open.className='primary';
+ actions.append(open,back);box.append(actions);
+}
 function detail(j){
  show(j.title);box.append(el('strong',j.site+' · '+charge(j),'price'),el('p',j.info),el('p',sites[j.site][2],'muted'));
  const k=j.site==='Kwork',name=k?'Kwork':j.site;
@@ -91,6 +132,10 @@ function detail(j){
   input.addEventListener('input',update);update();box.append(hint);
   const fields=el('div','','fields');box.append(fields);field(fields,'Стоимость, ₽','price','number');field(fields,'Срок, дней','days','number');
   if(k)stages(j,field(box,'Оплата','payment','select'),fields.querySelector('input'));
+  if(k){
+   const review=el('div','','actions');
+   review.append(button('Проверить отклик',()=>reviewOffer(j),'primary'));box.append(review);
+  }
   box.append(el('p','Цена и срок останутся в заметках. Скопируется только текст отклика. Отправка вручную на площадке.','muted'));
   const actions=el('div','','actions');
   actions.append(button('Скопировать',async()=>{if(!input.value.trim())return note('Введи текст отклика');try{await navigator.clipboard.writeText(input.value.trim());note('Текст скопирован')}catch{input.focus();input.select();note('Текст выделен. Выбери «Копировать».')}},'primary'),link('На '+name,j.url));box.append(actions)
