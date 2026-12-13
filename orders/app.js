@@ -86,6 +86,16 @@ async function fillKwork(data){
   return found[0];
  };
  const wait=()=>new Promise(resolve=>setTimeout(resolve,200));
+ const until=async read=>{
+  for(let i=0;i<20;i++){guard();const result=read();if(result)return result;await new Promise(r=>setTimeout(r,80))}
+  return read();
+ };
+ const normalize=value=>String(value??'').trim().replace(/\s+/g,' ');
+ const selected=()=>visible('.duration-select .duration-select__selected-option, .duration-select .vs__selected, .duration-select .vs__selected input')
+  .some(e=>normalize(e.value||e.innerText)===duration);
+ const optionForTerm=()=>visible('.duration-select__dropdown [role=option],.duration-select [role=option]')
+  .find(e=>normalize(e.innerText)===duration);
+ const matchesPrice=(e,n)=>e.value.replace(/\s/g,'')===String(n)&&!e.classList.contains('input-style--error')&&e.getAttribute('aria-invalid')!=='true';
  const editor='.trumbowyg-editor[contenteditable="true"]';
  const priceSelector='.offer-individual__item--price input[type=tel]';
  const taskSelector='.stages__stage';
@@ -106,11 +116,12 @@ async function fillKwork(data){
   check(e.isConnected&&!e.disabled&&!e.readOnly&&!(e.value??e.innerText).trim(),'Поле занято или недоступно.');
   e.focus();
   if(e.isContentEditable)e.innerText=value;
-  else e.value=String(value);
-  e.dispatchEvent(new Event('input',{bubbles:true}));
+  else Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,String(value));
+  e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:String(value)}));
   e.dispatchEvent(new Event('change',{bubbles:true}));
   e.blur();await wait();
-  check(e.isContentEditable?e.innerText.trim().replace(/\s+/g,' ')===value.trim().replace(/\s+/g,' '):e.value.replace(/\s/g,'')===String(value),'Площадка изменила значение. Проверь форму.');
+  if(e.isContentEditable)check(normalize(e.innerText)===normalize(value),'Площадка изменила текст. Проверь форму.');
+  else check(await until(()=>matchesPrice(e,value)),'Kwork не подтвердил сумму '+value+' ₽. Проверь поле стоимости.');
  }
  try{
   guard();empty();
@@ -127,18 +138,16 @@ async function fillKwork(data){
   const description=one('.modal-individual-offer__desc '+editor);
   const name=split?null:one('.modal-individual-offer__name '+editor);
   if(split)range(one('.stages__stage-price-input',visible(taskSelector)[0]),parts[0].cost);
-  const select=one('.duration-select');
-  if(!visible('.vs__selected',select).some(e=>e.innerText.trim()===duration)){
-   one('.vs__search',select).focus();await wait();
-   if(!visible('.duration-select__dropdown [role=option]').length){
-    one('.vs__dropdown-toggle',select).dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));await wait();
-   }
-   const option=visible('.duration-select__dropdown [role=option]').find(e=>e.innerText.trim()===duration);
-   check(option,'Выбери срок «'+duration+'» вручную и запусти снова.');
-   option.click();await wait();
-   check(visible('.vs__selected',select).some(e=>e.innerText.trim()===duration),'Проверь срок и повтори запуск.');
-  }
   await write(one(priceSelector),amount);
+  if(!selected()){
+   const select=one('.duration-select');
+   one('.vs__search',select).focus();await wait();
+   if(!visible('.duration-select__dropdown [role=option],.duration-select [role=option]').length){
+    one('.vs__dropdown-toggle',select).dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));
+   }
+   const option=await until(optionForTerm);
+   if(option){option.click();await until(selected)}
+  }
   await write(description,body);
   if(name)await write(name,title);
   for(const [index,part] of parts.entries()){
@@ -155,9 +164,13 @@ async function fillKwork(data){
    const save=visible('.stages__stage-controls-save',row)[0];
    if(save){check(!save.matches('button:not([type=button]),a[href],input'),'Подтверди этап вручную.');save.click();await wait()}
   }
-  alert('Проверь поля и этапы на Kwork. Предложение не отправлено.');
+  const missing=[];
+  if(!matchesPrice(one(priceSelector),amount))missing.push('Стоимость — '+amount+' ₽');
+  if(!selected())missing.push('Срок — '+duration);
+  alert((missing.length?'Заполни вручную:\n'+missing.join('\n'):'Проверь поля и этапы на Kwork.')+'\nПредложение не отправлено.');
  }catch(error){alert('Остановлено. '+error.message+' Уже заполненные поля проверь вручную.')}
 }
+const kworkTerms={1:'1 день',2:'2 дня',3:'3 дня',4:'4 дня',5:'5 дней',6:'6 дней',7:'7 дней',10:'10 дней',14:'2 недели',21:'3 недели',30:'1 месяц',60:'2 месяца'};
 function reviewOffer(j){
  const title=String(j.order||'').trim(),body=j.draft.trim();
  const amount=Number(j.price),days=Number(j.days);
@@ -194,7 +207,7 @@ function reviewOffer(j){
  if(!split)copyField('Название заказа',title);
  copyField('Описание',body);
  parts.forEach((p,i)=>copyField('Этап '+(i+1)+' · '+Number(p.cost).toLocaleString('ru')+' ₽',p.name.trim()));
- const duration={1:'1 день',2:'2 дня',3:'3 дня',4:'4 дня',5:'5 дней',6:'6 дней',7:'7 дней',10:'10 дней',14:'2 недели',21:'3 недели',30:'1 месяц',60:'2 месяца'}[days];
+ const duration=kworkTerms[days];
  if(project&&duration){
   const data={project:project[1],title:split?j.title:title,body,amount,duration,parts:parts.map(p=>({name:p.name.trim(),cost:Number(p.cost)}))};
   const source='('+fillKwork.toString()+')('+JSON.stringify(data)+');';
@@ -219,7 +232,11 @@ function detail(j){
  const k=j.site==='Kwork',name=k?'Kwork':j.site;
  function field(parent,label,id,type='text',limit=0){
   let l=el('label',label),i=el(type==='area'?'textarea':type==='select'?'select':'input');
-  if(type==='select')for(const s of ['Выбрать','Целиком','По задачам'])i.add(new Option(s,s==='Выбрать'?'':s));
+  if(type==='select'&&id==='days'){
+   i.add(new Option('Выбрать',''));
+   for(const [days,label] of Object.entries(kworkTerms))i.add(new Option(label,days));
+   if(j.days&&!Object.hasOwn(kworkTerms,j.days))i.add(new Option(j.days+' дн. · замени',j.days));
+  }else if(type==='select')for(const s of ['Выбрать','Целиком','По задачам'])i.add(new Option(s,s==='Выбрать'?'':s));
   if(type==='number'){i.inputMode='numeric';i.type='number';i.min=1}
   if(limit)i.maxLength=limit;i.value=j[id]||'';i.oninput=()=>{j[id]=i.value;save()};l.append(i);parent.append(l);return i
  }
@@ -228,7 +245,7 @@ function detail(j){
   const input=field(box,'Черновик отклика','draft','area',k?2000:5000),hint=el('div','','muted');
   const update=()=>{const n=input.value.trim().length;hint.textContent=n+' / '+input.maxLength+(k&&n<150?' · добавь ещё '+(150-n)+' знаков':'');hint.className=k&&n<150?'fee':'muted'};
   input.addEventListener('input',update);update();box.append(hint);
-  const fields=el('div','','fields');box.append(fields);field(fields,'Стоимость, ₽','price','number');field(fields,'Срок, дней','days','number');
+  const fields=el('div','','fields');box.append(fields);field(fields,'Стоимость, ₽','price','number');field(fields,k?'Срок':'Срок, дней','days',k?'select':'number');
   if(k)stages(j,field(box,'Оплата','payment','select'),fields.querySelector('input'));
   if(k){
    const review=el('div','','actions');
