@@ -19,9 +19,11 @@ function decode(j){
  const site=Object.keys(sites).find(k=>url.origin==='https://'+sites[k][0]);
  if(!site||url.username||url.password||url.search||url.hash||!/^\/(projects(\/\d+(\/[\w.-]*)?)?\/?|task(\/view\/\d+)?|profile(\/items)?|manage_orders|inbox|messages\/?|dialog)$/.test(url.pathname))return;
  let [title,...rest]=j.text.split('\n');title=title.replace(/^.*? · /,'');
- return {...j,site,title,info:rest.join('\n'),draft:String(j.draft||''),url:url.href}
+ const category=j.category||(!j.draft&&!j.edited?'Входящие':/бот|mini apps?|telegram/i.test(title)?'Боты и Mini Apps':/api|обмен|автоматизац|n8n|интеграци/i.test(title)?'API и автоматизация':/crm|сервис|приложени/i.test(title)?'CRM и сервисы':/сайт|магазин|лендинг|wordpress|joomla|tilda|вёрстк|каталог|modx/i.test(title)?'Сайты':'Прочее');
+ return {...j,site,title,category,batchLabel:j.batchLabel||'Без даты',info:rest.join('\n'),draft:String(j.draft||''),url:url.href}
 }
 function charge(j){
+ if(j.category==='Входящие')return 'Обращение клиента';
  if(j.site==='FL.ru')return j.access==='free'?'Бесплатно · Для всех':j.access==='paid'?'Нужен пакет':'Проверь метку «Для всех»';
  return {Kwork:'Нужны коннекты','Freelance.ru':'Проверь запас заявок','Авито':'Входящие'}[j.site]
 }
@@ -29,14 +31,19 @@ function render(){
  [...$('tabs').children].forEach((e,i)=>e.setAttribute('aria-pressed',String(tab===i)));
  const list=$('list'),q=$('search').value.toLowerCase().trim(),source=$('source').value;
  list.replaceChildren();
- const filtered=data.filter(j=>(tab===2?j.archived:!j.archived&&(!tab||j.star))&&(!source||source===j.site)&&(j.title+' '+j.info+' '+j.site).toLowerCase().includes(q));
+ const category=$('category').value,menu=$('batch'),previous=menu.value;
+ const batches=new Set(data.map(j=>j.batchLabel));
+ menu.replaceChildren(new Option('Все подборки',''),...Array.from(batches,s=>new Option(s,s)));
+ if(batches.has(previous))menu.value=previous;
+ const filtered=data.filter(j=>(tab===2?j.archived:!j.archived&&(!tab||j.star))&&(!source||source===j.site)&&(!category||category===j.category)&&(!menu.value||menu.value===j.batchLabel)&&(j.title+' '+j.info+' '+j.site).toLowerCase().includes(q));
  $('count').textContent=filtered.length;
- if(!filtered.length){let d=el('div','','empty');d.append(el('h3',q||source?'Совпадений нет':tab?['','Здесь будут избранные заказы','Архив пуст'][tab]:'Открой подборку из Telegram'),el('p',q||source?'Попробуй другой запрос или сбрось фильтры.':tab?'Открой заказ в ленте, чтобы изменить его статус.':'В чате «Заказы Михаила» нажми кнопку под сообщением с проектом. Открытые заказы сохранятся здесь.'));list.append(d)}
+ if(!filtered.length){let d=el('div','','empty');d.append(el('h3',q||source||category||menu.value?'Совпадений нет':tab?['','Здесь будут избранные заказы','Архив пуст'][tab]:'Открой подборку из Telegram'),el('p',q||source||category||menu.value?'Попробуй другой запрос или сбрось фильтры.':tab?'Открой заказ в ленте, чтобы изменить его статус.':'В чате «Заказы Михаила» нажми кнопку под сообщением с проектом. Открытые заказы сохранятся здесь.'));list.append(d)}
  for(const j of filtered){
   const card=el('article'),row=el('div','','row'),star=button('',()=>{j.star=!j.star;save();render()},'star');
   star.setAttribute('aria-label','В избранное · '+j.title);star.setAttribute('aria-pressed',!!j.star);
   star.innerHTML='<svg width="21" height="23" viewBox="0 0 22 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="'+(j.star?'currentColor':'none')+'"><path d="M4 3h14v18l-7-5-7 5z"/></svg>';
   row.append(el('span',j.site,'badge'),el('span',charge(j),'fee'),star);
+  card.append(el('small',j.category+(j.batchLabel==='Без даты'?'':' · '+j.batchLabel),'muted'));
   let open=button('',()=>detail(j),'open');open.append(el('h3',j.title),el('span',j.info.split(/[.\n]/)[0]||'Открыть на площадке'));card.append(row,open);list.append(card)
  }
 }
@@ -261,7 +268,7 @@ $('close').onclick=()=>panel.close();panel.onclose=()=>{window.Telegram?.WebApp?
 $('help').onclick=()=>{show('Как откликаться');box.append(el('p','В Kwork заполни черновик, нажми «Проверить отклик» и выбери перенос через JS или копирование по полям. На остальных площадках скопируй текст и укажи цену и срок вручную. Проверяй актуальность заказа перед отправкой.'));for(const [n,s] of Object.entries(sites))box.append(el('h3',n),el('p',s[2]));box.append(button('Очистить локальную историю',()=>{if(confirm('Удалить заказы и черновики с этого устройства?')){data=[];save();panel.close()}},'muted'))};
 for(const [n,s] of Object.entries(sites))$('shortcuts').append(link(n,'https://'+s[0]+s[1]));
 [...$('tabs').children].forEach((btn,i)=>btn.onclick=()=>{tab=i;render()});
-$('source').onchange=render;$('search').oninput=render;
+$('category').onchange=$('batch').onchange=$('source').onchange=render;$('search').oninput=render;
 window.addEventListener('load',()=>{let app=window.Telegram?.WebApp;if(app?.initData){app.ready();app.expand();app.BackButton.onClick(()=>panel.close())}});
 async function start(){
  try{data=JSON.parse(localStorage.getItem(key)||'[]').map(decode).filter(Boolean)}catch{data=[]}
