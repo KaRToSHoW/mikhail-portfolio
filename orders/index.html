@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#161719">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Заказы · На связи</title>
+<link rel="stylesheet" href="style.css">
+<script src="init.js"></script>
+<script async src="https://telegram.org/js/telegram-web-app.js?65"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 42 42" width="36" height="36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5"><path d="M5 33V17Q5 6 16 6H32M13 36V21Q13 14 20 14H36M21 36V25Q21 22 25 22H37"/></g><circle cx="33" cy="33" r="4"/></svg>На связи<button id="help" aria-label="Как работает приложение">?</button></header>
+<h1>Заказы <small id="count"></small></h1>
+<nav id="tabs" aria-label="Папки"><button>Лента</button><button>Избранное</button><button>Архив</button></nav>
+<div class="filters"><input type="search" id="search" placeholder="Поиск по заказам" aria-label="Поиск по заказам"><select id="source" aria-label="Площадка"><option value="">Все площадки</option><option>FL.ru</option><option>Kwork</option><option>Freelance.ru</option><option>Авито</option></select></div>
+<section id="list" aria-label="Заказы"></section>
+<section id="directory"><h2>Площадки</h2><div id="shortcuts"></div></section>
+<footer>Черновики хранятся на этом устройстве</footer>
+</main>
+<dialog id="panel" aria-labelledby="heading"><div class="top"><button id="close" aria-label="Закрыть">×</button></div><div id="detail"></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>
