@@ -42,6 +42,39 @@ function render(){
 }
 const panel=$('panel'),box=$('detail');
 function show(title){box.replaceChildren(el('h2',title));panel.showModal();panel.scrollTop=0;window.Telegram?.WebApp?.BackButton?.show()}
+function stages(j,mode,price){
+ const area=el('section','','stages'),list=el('div'),total=el('p');
+ total.setAttribute('aria-live','polite');
+ const names=Array.isArray(j.tasks)?j.tasks.slice(0,10):[];
+ j.parts??=Array.from({length:Math.max(3,names.length)},(_,i)=>({name:String(names[i]||'').slice(0,70),cost:''}));
+ function summary(){
+  const active=j.parts.filter(p=>p.name.trim()||p.cost);
+  const sum=active.reduce((a,p)=>a+Number(p.cost),0);
+  const invalid=active.some(p=>!p.name.trim()||!Number.isInteger(+p.cost)||+p.cost<500||+p.cost>200000);
+  const diff=Number(price.value)-sum;
+  const warning=invalid?'Проверь названия и суммы от 500 до 200 000 ₽':active.length<2?'Заполни хотя бы две задачи':price.value&&diff?(diff>0?'Осталось распределить ':'Сверх стоимости ')+Math.abs(diff).toLocaleString('ru')+' ₽':'';
+  total.textContent='Итого '+sum.toLocaleString('ru')+' ₽'+(warning?' · '+warning:'');
+  total.className=warning?'fee':'price';
+ }
+ function draw(){
+  list.replaceChildren();
+  j.parts.forEach((p,i)=>{
+   const row=el('div','','stage'),name=el('input'),cost=el('input'),count=el('small','','muted');
+   name.placeholder='Название задачи';name.maxLength=70;name.value=p.name;
+   cost.type='number';cost.inputMode='numeric';cost.min=500;cost.max=200000;cost.placeholder='Сумма, ₽';cost.value=p.cost;
+   name.setAttribute('aria-label','Задача '+(i+1));cost.setAttribute('aria-label','Цена задачи '+(i+1));
+   const remove=button('×',()=>{j.parts.splice(i,1);save();draw()},'muted');
+   remove.disabled=j.parts.length<=2;remove.setAttribute('aria-label','Удалить задачу '+(i+1));
+   const refresh=()=>{count.textContent=name.value.length+' / 70';p.name=name.value;p.cost=cost.value;summary();save()};
+   count.textContent=name.value.length+' / 70';name.oninput=cost.oninput=refresh;
+   row.append(name,remove,cost,count);list.append(row);
+  });summary();
+ }
+ area.append(el('h3','Задачи'),list,button('+ Добавить задачу',()=>{j.parts.push({name:'',cost:''});draw();save();list.lastChild.firstChild.focus()},'price'),total);
+ box.append(area);
+ const toggle=()=>{area.hidden=mode.value!=='По задачам';if(!area.hidden)draw()};
+ mode.addEventListener('change',toggle);price.addEventListener('input',summary);toggle();
+}
 function detail(j){
  show(j.title);box.append(el('strong',j.site+' · '+charge(j),'price'),el('p',j.info),el('p',sites[j.site][2],'muted'));
  const k=j.site==='Kwork',name=k?'Kwork':j.site;
@@ -57,7 +90,7 @@ function detail(j){
   const update=()=>{const n=input.value.trim().length;hint.textContent=n+' / '+input.maxLength+(k&&n<150?' · добавь ещё '+(150-n)+' знаков':'');hint.className=k&&n<150?'fee':'muted'};
   input.addEventListener('input',update);update();box.append(hint);
   const fields=el('div','','fields');box.append(fields);field(fields,'Стоимость, ₽','price','number');field(fields,'Срок, дней','days','number');
-  if(k)field(box,'Оплата','payment','select');
+  if(k)stages(j,field(box,'Оплата','payment','select'),fields.querySelector('input'));
   box.append(el('p','Цена и срок останутся в заметках. Скопируется только текст отклика. Отправка вручную на площадке.','muted'));
   const actions=el('div','','actions');
   actions.append(button('Скопировать',async()=>{if(!input.value.trim())return note('Введи текст отклика');try{await navigator.clipboard.writeText(input.value.trim());note('Текст скопирован')}catch{input.focus();input.select();note('Текст выделен. Выбери «Копировать».')}},'primary'),link('На '+name,j.url));box.append(actions)
